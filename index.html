@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>jQuery Effects & DOM — 7 Menu</title>
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --box: #0b1220;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --border: rgba(148, 163, 184, 0.22);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 28px 16px;
+    }
+
+    .wrap {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    .menu {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .menu-btn {
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .menu-btn.active {
+      background: var(--accent);
+      color: #061021;
+      border-color: var(--accent);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+    }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .btn, input[type="text"] {
+      padding: 9px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--box);
+      color: var(--text);
+      font-size: 0.88rem;
+    }
+
+    .btn { cursor: pointer; font-weight: 600; }
+    .btn:hover { border-color: var(--accent); }
+
+    .box {
+      background: var(--box);
+      border: 1px dashed rgba(148, 163, 184, 0.35);
+      border-radius: 10px;
+      padding: 18px;
+      line-height: 1.6;
+    }
+
+    /* Sliding (versi minggu lalu) */
+    #flip {
+      background: #0284c7;
+      color: #fff;
+      padding: 13px 16px;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    #panel {
+      display: none;
+      background: var(--box);
+      border: 1px solid var(--border);
+      border-top: none;
+      border-radius: 0 0 10px 10px;
+      padding: 16px;
+    }
+
+    /* Animate */
+    .stage {
+      position: relative;
+      height: 190px;
+      background: var(--box);
+      border: 1px dashed rgba(148, 163, 184, 0.35);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    #anim-box {
+      position: relative;
+      top: 20px;
+      left: 16px;
+      width: 90px;
+      height: 90px;
+      border-radius: 10px;
+      background: #38bdf8;
+      color: #061021;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Get/Set */
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .row input[type="text"] { flex: 1; min-width: 220px; }
+
+    a.demo-link { color: #7dd3fc; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav class="menu">
+      <button class="menu-btn active" data-target="hide-show">Hide / Show</button>
+      <button class="menu-btn" data-target="fading">Fading</button>
+      <button class="menu-btn" data-target="sliding">Sliding</button>
+      <button class="menu-btn" data-target="animate">Animate</button>
+      <button class="menu-btn" data-target="callback">Callback</button>
+      <button class="menu-btn" data-target="chaining">Chaining</button>
+      <button class="menu-btn" data-target="get-set">Get/Set</button>
+    </nav>
+
+    <main class="card">
+      <!-- 1. Hide / Show (tetap seperti minggu lalu) -->
+      <section id="hide-show" class="section active">
+        <button class="btn" id="btn-hs">Toggle Hide/Show</button>
+        <div class="box" id="box-hs">Teks ini disembunyikan atau ditampilkan dengan <code>toggle()</code>.</div>
+      </section>
+
+      <!-- 2. Fading (tetap seperti minggu lalu) -->
+      <section id="fading" class="section">
+        <button class="btn" id="btn-fade">Fade Toggle</button>
+        <div class="box" id="box-fade">Kotak ini memudar masuk/keluar dengan <code>fadeToggle()</code>.</div>
+      </section>
+
+      <!-- 3. Sliding (tetap seperti minggu lalu) -->
+      <section id="sliding" class="section">
+        <div id="flip">Klik untuk Slide Toggle</div>
+        <div id="panel">Panel ini terbuka dan tertutup dengan <code>slideToggle()</code>.</div>
+      </section>
+
+      <!-- 4. Animate -->
+      <section id="animate" class="section">
+        <div class="controls">
+          <button class="btn" id="btn-anim">Animate (3 detik)</button>
+          <button class="btn" id="btn-stop">Stop</button>
+          <button class="btn" id="btn-anim-reset">Reset</button>
+        </div>
+        <div class="stage">
+          <div id="anim-box">DIV</div>
+        </div>
+      </section>
+
+      <!-- 5. Callback -->
+      <section id="callback" class="section">
+        <div class="controls">
+          <button class="btn" id="btn-cb-yes">Hide (Dengan Callback)</button>
+          <button class="btn" id="btn-cb-no">Hide (Tanpa Callback)</button>
+          <button class="btn" id="btn-cb-show">Show</button>
+        </div>
+        <div class="box" id="box-cb">Contoh Callback: paragraf ini disembunyikan lalu memunculkan alert.</div>
+      </section>
+
+      <!-- 6. Chaining -->
+      <section id="chaining" class="section">
+        <div class="controls">
+          <button class="btn" id="btn-chain">Jalankan Chaining</button>
+          <button class="btn" id="btn-chain-reset">Reset</button>
+        </div>
+        <div class="box" id="p1">Contoh Chaining: css() → slideUp() → slideDown() pada elemen ini.</div>
+      </section>
+
+      <!-- 7. Get / Set -->
+      <section id="get-set" class="section">
+        <div class="row">
+          <input type="text" id="test2" value="Dolly Duck" />
+          <a id="w3s" class="demo-link" href="https://www.w3schools.com" target="_blank" rel="noopener">W3Schools</a>
+        </div>
+        <div class="controls">
+          <button class="btn" id="btn-get-text">Get Text</button>
+          <button class="btn" id="btn-get-html">Get HTML</button>
+          <button class="btn" id="btn-get-val">Get Value</button>
+          <button class="btn" id="btn-get-attr">Get Attr</button>
+          <button class="btn" id="btn-set">Set Semua</button>
+        </div>
+        <div class="box" id="test">Isi awal <b>jQuery DOM</b>.</div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    $(document).ready(function () {
+      // Navigasi 7 Menu
+      $(".menu-btn").click(function () {
+        const target = $(this).data("target");
+        $(".menu-btn").removeClass("active");
+        $(this).addClass("active");
+        $(".section").removeClass("active");
+        $("#" + target).addClass("active");
+      });
+
+      // 1. Hide / Show (minggu lalu)
+      $("#btn-hs").click(function () {
+        $("#box-hs").toggle();
+      });
+
+      // 2. Fading (minggu lalu)
+      $("#btn-fade").click(function () {
+        $("#box-fade").fadeToggle();
+      });
+
+      // 3. Sliding (minggu lalu)
+      $("#flip").click(function () {
+        $("#panel").slideToggle();
+      });
+
+      // 4. Animate & Stop
+      $("#btn-anim").click(function () {
+        $("#anim-box")
+          .animate({ left: "260px", opacity: "0.5" }, 3000)
+          .animate({ left: "16px", opacity: "1" }, 3000);
+      });
+      $("#btn-stop").click(function () {
+        $("#anim-box").stop(true);
+      });
+      $("#btn-anim-reset").click(function () {
+        $("#anim-box").stop(true).css({ left: "16px", top: "20px", opacity: "1", width: "90px", height: "90px" });
+      });
+
+      // 5. Callback
+      $("#btn-cb-yes").click(function () {
+        $("#box-cb").hide("slow", function () {
+          alert("The paragraph is now hidden (callback)");
+        });
+      });
+      $("#btn-cb-no").click(function () {
+        $("#box-cb").hide(1000);
+        alert("The paragraph is now hidden (tanpa callback)");
+      });
+      $("#btn-cb-show").click(function () { $("#box-cb").show(); });
+
+      // 6. Chaining
+      $("#btn-chain").click(function () {
+        $("#p1").css("color", "red").slideUp(1000).slideDown(1000);
+      });
+      $("#btn-chain-reset").click(function () {
+        $("#p1").stop(true).removeAttr("style").show();
+      });
+
+      // 7. Get / Set
+      $("#btn-get-text").click(function () { alert("Text: " + $("#test").text()); });
+      $("#btn-get-html").click(function () { alert("HTML: " + $("#test").html()); });
+      $("#btn-get-val").click(function () { alert("Value: " + $("#test2").val()); });
+      $("#btn-get-attr").click(function () { alert("Href: " + $("#w3s").attr("href")); });
+      $("#btn-set").click(function () {
+        $("#test").html("<b>Hello world!</b>");
+        $("#test2").val("Dolly Duck - Updated");
+        $("#w3s").attr("href", "https://www.w3schools.com/jquery/").text("W3Schools jQuery");
+      });
+    });
+  </script>
+</body>
+</html>
